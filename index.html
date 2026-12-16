@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Стартап Экосистемы — прототип</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --panel2: #273549;
+        --accent: #38bdf8;
+        --accent2: #22c55e;
+        --warn: #f59e0b;
+        --danger: #ef4444;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #334155;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      header .sub {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        padding: 10px 24px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      nav button {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      nav button.active {
+        background: var(--accent);
+        color: #0b1220;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      main {
+        padding: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .grid.cols-2 {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+      .grid.cols-3 {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: var(--accent);
+      }
+      .card p {
+        margin: 4px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .stat {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .label {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+      tr:hover td {
+        background: var(--panel2);
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .badge.ok {
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--accent2);
+      }
+      .badge.warn {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warn);
+      }
+      .badge.err {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+      }
+      button.btn {
+        background: var(--accent);
+        color: #0b1220;
+        border: none;
+        padding: 9px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      button.btn.secondary {
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      button.btn.danger {
+        background: var(--danger);
+        color: #fff;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 10px 0 4px;
+      }
+      .form-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .form-row > div {
+        flex: 1;
+        min-width: 180px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .room {
+        position: relative;
+        background: var(--bg);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        height: 340px;
+        overflow: hidden;
+      }
+      .desk {
+        position: absolute;
+        width: 64px;
+        height: 64px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 2px solid transparent;
+        text-align: center;
+        line-height: 1.1;
+      }
+      .desk.ok {
+        background: rgba(34, 197, 94, 0.2);
+        color: var(--accent2);
+        border-color: var(--accent2);
+      }
+      .desk.warn {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--warn);
+        border-color: var(--warn);
+      }
+      .desk.err {
+        background: rgba(239, 68, 68, 0.2);
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .desk.selected {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .log {
+        font-family: "Consolas", monospace;
+        font-size: 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        max-height: 260px;
+        overflow-y: auto;
+        color: var(--muted);
+      }
+      .log div {
+        padding: 2px 0;
+      }
+      .log .t {
+        color: var(--accent);
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 16px;
+        text-align: center;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Стартап Экосистемы</h1>
+        <div class="sub">Технические паспорта и контроль АРМ — прототип для пилота</div>
+      </div>
+      <div class="sub">Кондря А. / Суслов А. / Чечулина Е.</div>
+    </header>
+
+    <nav>
+      <button class="active" data-page="dashboard">Дашборд</button>
+      <button data-page="passports">Технические паспорта</button>
+      <button data-page="rooms">Схемы кабинетов</button>
+      <button data-page="arm">Контроль АРМ</button>
+      <button data-page="journal">Журнал действий</button>
+    </nav>
+
+    <main>
+      <!-- ДАШБОРД -->
+      <section id="page-dashboard" class="page active">
+        <div class="grid cols-3">
+          <div class="card">
+            <div class="label">Паспортов в системе</div>
+            <div class="stat" id="stat-passports">0</div>
+          </div>
+          <div class="card">
+            <div class="label">АРМ под контролем</div>
+            <div class="stat" id="stat-arms">0</div>
+          </div>
+          <div class="card">
+            <div class="label">Открытых инцидентов ИБ</div>
+            <div class="stat" id="stat-incidents">0</div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px">
+          <div class="card">
+            <h3>Статус АРМ</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>АРМ</th>
+                  <th>Кабинет</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="dash-arms"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Последние действия</h3>
+            <div class="log" id="dash-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПАСПОРТА -->
+      <section id="page-passports" class="page">
+        <div class="toolbar">
+          <button class="btn" id="btn-new-passport">+ Новый паспорт</button>
+          <button class="btn secondary" id="btn-export">Экспорт JSON</button>
+        </div>
+
+        <div class="card" id="passport-form-card" style="display: none; margin-bottom: 16px">
+          <h3>Новый технический паспорт</h3>
+          <div class="form-row">
+            <div>
+              <label>Название ИС</label>
+              <input id="p-name" placeholder="Например, ЕИС «Муниципалитет»" />
+            </div>
+            <div>
+              <label>Ответственный</label>
+              <input id="p-owner" placeholder="ФИО / отдел" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Класс защиты</label>
+              <select id="p-class">
+                <option>К1</option>
+                <option>К2</option>
+                <option>К3</option>
+                <option>К4</option>
+              </select>
+            </div>
+            <div>
+              <label>Статус</label>
+              <select id="p-status">
+                <option>Черновик</option>
+                <option>На согласовании</option>
+                <option>Актуален</option>
+              </select>
+            </div>
+          </div>
+          <label>Описание</label>
+          <textarea id="p-desc" rows="2" placeholder="Назначение системы, состав компонентов"></textarea>
+          <div class="toolbar" style="margin-top: 14px; margin-bottom: 0">
+            <button class="btn" id="btn-save-passport">Сохранить</button>
+            <button class="btn secondary" id="btn-cancel-passport">Отмена</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Название ИС</th>
+                <th>Ответственный</th>
+                <th>Класс</th>
+                <th>Статус</th>
+                <th>Обновлён</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="passports-table"></tbody>
+          </table>
+          <div class="empty" id="passports-empty" style="display: none">Паспортов пока нет — создайте первый.</div>
+        </div>
+      </section>
+
+      <!-- СХЕМЫ КАБИНЕТОВ -->
+      <section id="page-rooms" class="page">
+        <div class="toolbar">
+          <label style="margin: 0; color: var(--muted); font-size: 13px">Кабинет:</label>
+          <select id="room-select" style="width: auto; min-width: 220px"></select>
+          <span class="hint">Кликните по АРМ, чтобы изменить его статус</span>
+        </div>
+
+        <div class="card">
+          <div class="room" id="room-canvas"></div>
+          <div class="legend">
+            <span>
+              <i class="dot" style="background: var(--accent2)"></i>
+              В норме
+            </span>
+            <span>
+              <i class="dot" style="background: var(--warn)"></i>
+              Требует обновления
+            </span>
+            <span>
+              <i class="dot" style="background: var(--danger)"></i>
+              Инцидент ИБ
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- КОНТРОЛЬ АРМ -->
+      <section id="page-arm" class="page">
+        <div class="toolbar">
+          <button class="btn" id="btn-run-ansible">Запустить задачу Ansible (демо)</button>
+          <button class="btn secondary" id="btn-add-incident">+ Инцидент ИБ</button>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>АРМ</th>
+                <th>Кабинет</th>
+                <th>ОС</th>
+                <th>Последнее обновление</th>
+                <th>Статус</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="arms-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ЖУРНАЛ -->
+      <section id="page-journal" class="page">
+        <div class="card">
+          <h3>Журнал действий</h3>
+          <div class="log" id="full-log"></div>
+          <div class="toolbar" style="margin-top: 14px; margin-bottom: 0">
+            <button class="btn secondary" id="btn-clear-log">Очистить журнал</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* ============ ХРАНИЛИЩЕ ============ */
+      const KEY = "startup_ecosystem_proto_v1";
+
+      function defaultState() {
+        return {
+          passports: [
+            {
+              id: 1,
+              name: "ЕИС «Муниципалитет»",
+              owner: "Отдел ИТ",
+              cls: "К2",
+              status: "Актуален",
+              desc: "Единая информационная система округа",
+              updated: "2026-12-10"
+            },
+            {
+              id: 2,
+              name: "СЭД «Документооборот»",
+              owner: "Канцелярия",
+              cls: "К3",
+              status: "На согласовании",
+              desc: "Система электронного документооборота",
+              updated: "2026-10-11"
+            }
+          ],
+          rooms: [
+            {
+              id: "room-1",
+              name: "Кабинет 101 — ИТ-отдел",
+              arms: [
+                { id: 1, name: "АРМ-01", x: 40, y: 40, os: "Astra Linux", updated: "2026-12-10", status: "ok" },
+                { id: 2, name: "АРМ-02", x: 180, y: 40, os: "Astra Linux", updated: "2026-12-10", status: "ok" },
+                { id: 3, name: "АРМ-03", x: 320, y: 40, os: "Windows 10", updated: "2026-11-02", status: "warn" },
+                { id: 4, name: "АРМ-04", x: 40, y: 180, os: "Astra Linux", updated: "2026-12-10", status: "ok" },
+                { id: 5, name: "АРМ-05", x: 180, y: 180, os: "Astra Linux", updated: "2026-12-10", status: "err" }
+              ]
+            },
+            {
+              id: "room-2",
+              name: "Кабинет 205 — Бухгалтерия",
+              arms: [
+                { id: 6, name: "АРМ-06", x: 60, y: 60, os: "Windows 10", updated: "2026-12-20", status: "ok" },
+                { id: 7, name: "АРМ-07", x: 200, y: 60, os: "Windows 10", updated: "2026-12-20", status: "warn" }
+              ]
+            }
+          ],
+          logs: [],
+          nextPassportId: 3,
+          nextArmId: 8
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        const s = defaultState();
+        s.logs.push({ t: now(), text: "Система инициализирована демо-данными" });
+        saveState(s);
+        return s;
+      }
+
+      function saveState(s = state) {
+        localStorage.setItem(KEY, JSON.stringify(s));
+      }
+
+      function now() {
+        return new Date().toLocaleString("ru-RU");
+      }
+
+      function log(text) {
+        state.logs.unshift({ t: now(), text });
+        if (state.logs.length > 200) state.logs.pop();
+        saveState();
+        renderAll();
+      }
+
+      function allArms() {
+        return state.rooms.flatMap(r => r.arms.map(a => ({ ...a, room: r.name, roomId: r.id })));
+      }
+
+      /* ============ НАВИГАЦИЯ ============ */
+      document.querySelectorAll("nav button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+          document.getElementById("page-" + btn.dataset.page).classList.add("active");
+        });
+      });
+
+      /* ============ ДАШБОРД ============ */
+      function renderDashboard() {
+        const arms = allArms();
+        document.getElementById("stat-passports").textContent = state.passports.length;
+        document.getElementById("stat-arms").textContent = arms.length;
+        document.getElementById("stat-incidents").textContent = arms.filter(a => a.status === "err").length;
+
+        const tbody = document.getElementById("dash-arms");
+        tbody.innerHTML = arms
+          .map(
+            a => `
+    <tr>
+      <td>${a.name}</td>
+      <td>${a.room}</td>
+      <td>${badge(a.status)}</td>
+    </tr>`
+          )
+          .join("");
+
+        document.getElementById("dash-log").innerHTML =
+          state.logs
+            .slice(0, 6)
+            .map(l => `<div><span class="t">[${l.t}]</span> ${l.text}</div>`)
+            .join("") || `<div class="empty">Нет записей</div>`;
+      }
+
+      function badge(status) {
+        if (status === "ok") return `<span class="badge ok">В норме</span>`;
+        if (status === "warn") return `<span class="badge warn">Требует обновления</span>`;
+        if (status === "err") return `<span class="badge err">Инцидент ИБ</span>`;
+        return status;
+      }
+
+      /* ============ ПАСПОРТА ============ */
+      function renderPassports() {
+        const tbody = document.getElementById("passports-table");
+        const empty = document.getElementById("passports-empty");
+        if (!state.passports.length) {
+          tbody.innerHTML = "";
+          empty.style.display = "block";
+          return;
+        }
+        empty.style.display = "none";
+        tbody.innerHTML = state.passports
+          .map(
+            p => `
+    <tr>
+      <td><b>${escapeHtml(p.name)}</b><br><span class="hint">${escapeHtml(p.desc || "")}</span></td>
+      <td>${escapeHtml(p.owner)}</td>
+      <td>${p.cls}</td>
+      <td>${statusPassport(p.status)}</td>
+      <td>${p.updated}</td>
+      <td><button class="btn secondary" onclick="deletePassport(${p.id})">Удалить</button></td>
+    </tr>`
+          )
+          .join("");
+      }
+
+      function statusPassport(s) {
+        if (s === "Актуален") return `<span class="badge ok">Актуален</span>`;
+        if (s === "На согласовании") return `<span class="badge warn">На согласовании</span>`;
+        return `<span class="badge">${s}</span>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          c =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;"
+            })[c]
+        );
+      }
+
+      document.getElementById("btn-new-passport").onclick = () => {
+        document.getElementById("passport-form-card").style.display = "block";
+      };
+
+      document.getElementById("btn-cancel-passport").onclick = () => {
+        document.getElementById("passport-form-card").style.display = "none";
+      };
+
+      document.getElementById("btn-save-passport").onclick = () => {
+        const name = document.getElementById("p-name").value.trim();
+        const owner = document.getElementById("p-owner").value.trim();
+        if (!name || !owner) {
+          alert("Заполните название и ответственного");
+          return;
+        }
+
+        state.passports.unshift({
+          id: state.nextPassportId++,
+          name,
+          owner,
+          cls: document.getElementById("p-class").value,
+          status: document.getElementById("p-status").value,
+          desc: document.getElementById("p-desc").value.trim(),
+          updated: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        log(`Создан технический паспорт: ${name}`);
+        document.getElementById("passport-form-card").style.display = "none";
+        document.getElementById("p-name").value = "";
+        document.getElementById("p-owner").value = "";
+        document.getElementById("p-desc").value = "";
+        renderAll();
+      };
+
+      window.deletePassport = id => {
+        const p = state.passports.find(x => x.id === id);
+        if (!p || !confirm(`Удалить паспорт «${p.name}»?`)) return;
+        state.passports = state.passports.filter(x => x.id !== id);
+        saveState();
+        log(`Удалён технический паспорт: ${p.name}`);
+        renderAll();
+      };
+
+      document.getElementById("btn-export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.passports, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "passports.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        log("Выполнен экспорт паспортов в JSON");
+      };
+
+      /* ============ СХЕМЫ КАБИНЕТОВ ============ */
+      let selectedRoomId = state.rooms[0]?.id;
+      let selectedArmId = null;
+
+      function renderRooms() {
+        const select = document.getElementById("room-select");
+        if (!select.options.length || select.options.length !== state.rooms.length) {
+          select.innerHTML = state.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("");
+        }
+        select.value = selectedRoomId;
+
+        const room = state.rooms.find(r => r.id === selectedRoomId);
+        const canvas = document.getElementById("room-canvas");
+        if (!room) {
+          canvas.innerHTML = `<div class="empty">Нет кабинетов</div>`;
+          return;
+        }
+
+        canvas.innerHTML =
+          room.arms
+            .map(
+              a => `
+    <div class="desk ${a.status} ${selectedArmId === a.id ? "selected" : ""}"
+         style="left:${a.x}px; top:${a.y}px"
+         onclick="selectArm(${a.id})"
+         title="${a.name} — ${a.os}">
+      ${a.name}
+    </div>`
+            )
+            .join("") || `<div class="empty">В кабинете нет АРМ</div>`;
+      }
+
+      document.getElementById("room-select").onchange = e => {
+        selectedRoomId = e.target.value;
+        selectedArmId = null;
+        renderRooms();
+      };
+
+      window.selectArm = armId => {
+        selectedArmId = armId;
+        const arm = allArms().find(a => a.id === armId);
+        if (!arm) return;
+
+        const cycle = { ok: "warn", warn: "err", err: "ok" };
+        const next = cycle[arm.status] || "ok";
+
+        state.rooms.forEach(r =>
+          r.arms.forEach(a => {
+            if (a.id === armId) a.status = next;
+          })
+        );
+        saveState();
+        log(`АРМ ${arm.name}: статус изменён на «${statusText(next)}»`);
+        renderAll();
+      };
+
+      function statusText(s) {
+        return s === "ok" ? "В норме" : s === "warn" ? "Требует обновления" : "Инцидент ИБ";
+      }
+
+      /* ============ КОНТРОЛЬ АРМ ============ */
+      function renderArms() {
+        const tbody = document.getElementById("arms-table");
+        tbody.innerHTML = allArms()
+          .map(
+            a => `
+    <tr>
+      <td><b>${a.name}</b></td>
+      <td>${a.room}</td>
+      <td>${a.os}</td>
+      <td>${a.updated}</td>
+      <td>${badge(a.status)}</td>
+      <td><button class="btn secondary" onclick="fixArm(${a.id})">Отметить «в норме»</button></td>
+    </tr>`
+          )
+          .join("");
+      }
+
+      window.fixArm = armId => {
+        const arm = allArms().find(a => a.id === armId);
+        if (!arm) return;
+        state.rooms.forEach(r =>
+          r.arms.forEach(a => {
+            if (a.id === armId) {
+              a.status = "ok";
+              a.updated = new Date().toISOString().slice(0, 10);
+            }
+          })
+        );
+        saveState();
+        log(`АРМ ${arm.name}: инцидент закрыт, статус «в норме»`);
+        renderAll();
+      };
+
+      document.getElementById("btn-run-ansible").onclick = () => {
+        let count = 0;
+        state.rooms.forEach(r =>
+          r.arms.forEach(a => {
+            if (a.status === "warn") {
+              a.status = "ok";
+              a.updated = new Date().toISOString().slice(0, 10);
+              count++;
+            }
+          })
+        );
+        saveState();
+        log(count ? `Задача Ansible выполнена: обновлено АРМ — ${count}` : "Задача Ansible выполнена: обновлений не требуется");
+        renderAll();
+      };
+
+      document.getElementById("btn-add-incident").onclick = () => {
+        const arms = allArms();
+        if (!arms.length) return;
+        const target = arms[Math.floor(Math.random() * arms.length)];
+        state.rooms.forEach(r =>
+          r.arms.forEach(a => {
+            if (a.id === target.id) a.status = "err";
+          })
+        );
+        saveState();
+        log(`Инцидент ИБ: АРМ ${target.name} (${target.room}) — требуется проверка`);
+        renderAll();
+      };
+
+      function renderJournal() {
+        const el = document.getElementById("full-log");
+        el.innerHTML = state.logs.length
+          ? state.logs.map(l => `<div><span class="t">[${l.t}]</span> ${escapeHtml(l.text)}</div>`).join("")
+          : `<div class="empty">Журнал пуст</div>`;
+      }
+
+      document.getElementById("btn-clear-log").onclick = () => {
+        if (!confirm("Очистить журнал действий?")) return;
+        state.logs = [];
+        saveState();
+        renderAll();
+      };
+
+      function renderAll() {
+        renderDashboard();
+        renderPassports();
+        renderRooms();
+        renderArms();
+        renderJournal();
+      }
+
+      renderAll();
+    </script>
+  </body>
+</html>
